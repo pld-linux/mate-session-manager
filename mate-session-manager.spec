@@ -10,18 +10,19 @@
 Summary:	MATE Desktop session manager
 Summary(pl.UTF-8):	Zarządca sesji środowiska MATE Desktop
 Name:		mate-session-manager
-Version:	1.28.0
+Version:	1.28.2
 Release:	1
 License:	GPL v2+
 Group:		X11/Applications
-Source0:	https://pub.mate-desktop.org/releases/1.28/%{name}-%{version}.tar.xz
-# Source0-md5:	69fe63145a1d66f7cd168f62b90244a2
+#Source0Download: https://github.com/mate-desktop/mate-session-manager/releases
+Source0:	https://github.com/mate-desktop/mate-session-manager/releases/download/v%{version}/%{name}-%{version}.tar.xz
+# Source0-md5:	102b8d05a41799b21828e71205308b2d
 URL:		https://wiki.mate-desktop.org/mate-desktop/components/mate-session-manager/
 BuildRequires:	EGL-devel
 BuildRequires:	OpenGL-devel
 BuildRequires:	OpenGLESv2-devel
 BuildRequires:	autoconf >= 2.53
-BuildRequires:	automake >= 1:1.9
+BuildRequires:	automake >= 1:1.11
 BuildRequires:	dbus-glib-devel >= 0.76
 BuildRequires:	desktop-file-utils
 BuildRequires:	gettext-tools >= 0.19.8
@@ -35,7 +36,7 @@ BuildRequires:	pango-devel
 BuildRequires:	pkgconfig
 BuildRequires:	rpm-build >= 4.6
 BuildRequires:	rpmbuild(macros) >= 1.596
-%{?with_systemd:BuildRequires:	systemd-devel >= 1:183}
+%{?with_systemd:BuildRequires:	systemd-devel >= 1:248}
 BuildRequires:	tar >= 1:1.22
 %{?with_apidocs:BuildRequires:	xmlto}
 BuildRequires:	xorg-lib-libICE-devel
@@ -50,16 +51,17 @@ BuildRequires:	xorg-lib-xtrans-devel
 BuildRequires:	xz
 # needed to satisfy 'filemanager' component (may be changed if alternatives available)
 Requires:	caja
-Requires:	dbus-glib >= 0.76
-Requires:	glib2 >= 1:2.50.0
+Requires:	dbus-glib%{?_isa} >= 0.76
+Requires:	glib2%{?_isa} >= 1:2.50.0
 Requires:	gsettings-desktop-schemas
-Requires:	gtk+3 >= 3.22.0
+Requires:	gtk+3%{?_isa} >= 3.22.0
 Requires:	gtk-update-icon-cache
 Requires:	hicolor-icon-theme
 # needed to satisfy 'windowmanager' component (may be changed if alternatives available)
 Requires:	marco
 # needed to satisfy 'panel' component (may be changed if alternatives available)
 Requires:	mate-panel
+%{?with_systemd:Requires:	systemd-libs%{?_isa} >= 1:248}
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %description
@@ -84,9 +86,9 @@ Dokumentacja API D-Bus MATE Session Managera.
 %setup -q
 
 %build
-%{__aclocal}
-%{__autoheader}
+%{__aclocal} -I m4
 %{__autoconf}
+%{__autoheader}
 %{__automake}
 %configure \
 	%{!?with_apidocs:--disable-docbook-docs} \
@@ -106,7 +108,7 @@ rm -rf $RPM_BUILD_ROOT
 	DESTDIR=$RPM_BUILD_ROOT
 
 # not supported by glibc yet
-%{__rm} -r $RPM_BUILD_ROOT%{_localedir}/{es_ES,frp,ie,jv,ku_IQ,pms,ur_PK}
+%{__rm} -r $RPM_BUILD_ROOT%{_localedir}/{frp,ie,jv,ku_IQ,pms,ur_PK}
 
 desktop-file-install \
 	--remove-category="MATE" \
